@@ -85,7 +85,7 @@ class SearchSummariesListItem extends React.Component {
           <button type="submit" className="ui basic tiny fluid compact icon header orange button"
             style={{padding: '20px 0', height: '100px'}} onClick={function (id, e) {
               document.getElementById('downloadButton' + id).className = "ui spinner loading icon";
-              Meteor.call('esGetContribution', {index, id}, function (id, error, c) {
+              Meteor.call('esGetContribution', {index, id, privateKey: item.summary.contribution._private_key}, function (id, error, c) {
                 // console.log("esGetContribution", index, id, error, c);
                 if (!error && c) {
                   const exporter = new ExportContribution({});
