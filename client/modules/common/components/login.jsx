@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Button, Icon, Header, Form, Grid, Modal, Segment, Message, Dimmer, Loader } from 'semantic-ui-react';
 import { useLocation, useHistory } from "react-router-dom";
 import Cookies from 'js-cookie';
+import { saveSession } from '/client/modules/common/session';
 
 import {portals} from '/lib/configs/portals';
 import assetUrl from '/client/lib/asset_url';
@@ -109,6 +110,7 @@ export function LogIn({ openInitially, className, portal }) {
 											else if (error && error.error === "Password") { setPasswordError(error.reason); setLogginIn(false); }
 											else if (error) { setLogInError(error.reason); setLogginIn(false); }
 											else {
+												saveSession(user);
 												Cookies.set('mail_id', user.id, Meteor.isDevelopment ? {} : { domain: '.earthref.org'});
 												Cookies.set('user_id', user.handle || `user${user.id}`, Meteor.isDevelopment ? {} : { domain: '.earthref.org'});
 												if (user.name)
@@ -153,6 +155,7 @@ export function ORCIDLoggingInModal({ code }) {
 				setError(error);
 			} else {
 				console.log(user);
+				saveSession(user);
 				Cookies.set('mail_id', user.id, Meteor.isDevelopment ? {} : { domain: '.earthref.org'});
 				Cookies.set('user_id', user.handle || `user${user.id}`, Meteor.isDevelopment ? {} : { domain: '.earthref.org'});
 				if (user.name)
