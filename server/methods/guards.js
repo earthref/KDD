@@ -92,6 +92,10 @@ const ownAccount = {
 // Searches stay in this app's index. See searchGuard in auth.js.
 const search = searchGuard(appIndex);
 
+// An activated contribution is the public record: its data, reference and description
+// change only through a new version. Its name, lab names, funding and links stay editable.
+const published = { allowActivated: false };
+
 export default function () {
   secureMethods({
     // Searching: activated contributions, or private ones by private key.
@@ -124,14 +128,14 @@ export default function () {
     esGetPrivateContributionSummary: reader,
     esGetContribution: reader,
     esValidatePrivateContribution: reader,
-    esUpdatePrivateContribution: contributor(),
-    esUpdatePrivatePreSummaries: contributor(),
-    esUpdatePrivateSummaries: contributor(),
+    esUpdatePrivateContribution: contributor(published),
+    esUpdatePrivatePreSummaries: contributor(published),
+    esUpdatePrivateSummaries: contributor(published),
     esUpdateContributionName: contributor(),
-    esUpdateContributionDescription: contributor(),
-    esUpdateContributionReference: contributor(),
+    esUpdateContributionDescription: contributor(published),
+    esUpdateContributionReference: contributor(published),
     esUpdateContributionLabNames: contributor(),
-    esActivateContribution: contributor(),
+    esActivateContribution: contributor(published),
     esDeletePrivateContribution: contributor({ allowActivated: false }),
     esDeactivateContribution: administrator,
     esUploadActivatedContributionToS3: administrator,
