@@ -7,7 +7,9 @@ import {
   PUBLIC,
   INTERNAL,
   secureMethods,
+  searchGuard,
   getUserIDByHandle,
+  handleHasContributions,
   requireUser,
   optionalUser,
   requireSelf,
@@ -87,15 +89,23 @@ const ownAccount = {
   after: (invocation, user) => userForClient(invocation, user),
 };
 
+// Searches stay in this app's index. See searchGuard in auth.js.
+const search = searchGuard(appIndex);
+
 export default function () {
   secureMethods({
     // Searching: activated contributions, or private ones by private key.
-    esBuckets: PUBLIC,
-    esCount: PUBLIC,
-    esPage: PUBLIC,
-    esScroll: PUBLIC,
-    esScrollByID: PUBLIC,
-    esContributionIDs: PUBLIC,
+    esBuckets: search,
+    esCount: search,
+    esPage: search,
+    esScroll: search,
+    esScrollByID: {
+      before(invocation, [scrollID]) {
+        if (typeof scrollID !== "string")
+          throw new Meteor.Error("not-authorized", "Unrecognized search.");
+      },
+    },
+    esContributionIDs: search,
 
     // Private contributions.
     esCreatePrivateContribution: {
@@ -160,6 +170,9 @@ export default function () {
             );
           const takenBy = await getUserIDByHandle(handle);
           if (takenBy !== undefined && String(takenBy) !== String(params.id))
+            throw new Meteor.Error("esUpdateUser", "The handle already exists.");
+          // A handle no account has, but with contributions, belongs to their contributor.
+          if (takenBy === undefined && (await handleHasContributions(handle)))
             throw new Meteor.Error("esUpdateUser", "The handle already exists.");
         }
         return undefined;
